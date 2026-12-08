@@ -62,7 +62,7 @@
     "@swc/html": "^1.15.47-nightly-20260729.1",
     "baseline-browser-mapping": "~2.11.0",
     "colord": "~2.9.4",
-    "qs": "~6.16.0",
+    "qs": "~6.16.2",
     "body-parser": "~1.20.6",
     "joi": "~17.13.6",
     "serialize-javascript": "^7.0.5",
