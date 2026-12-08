@@ -1,0 +1,98 @@
+
+<html lang="en">
+<head>
+<style>
+  body { margin:0; background:#ffffff; color:#1f2328; font-family:-apple-system,"Segoe UI",system-ui,sans-serif; font-size:14.5px; line-height:1.6; }
+  .wrap { max-width:760px; margin:0 auto; padding:40px 24px 24px; }
+  h1 { font-size:24px; margin:0 0 4px; }
+  h2 { font-size:17px; margin:32px 0 8px; padding-bottom:4px; border-bottom:1px solid #e5e7eb; }
+  p { margin:8px 0; }
+  .muted { color:#57606a; }
+  .box { background:#f7f8fa; border:1px solid #e5e7eb; border-radius:6px; padding:12px 16px; margin:12px 0; }
+  table { width:100%; border-collapse:collapse; margin:10px 0; font-size:13.5px; }
+  th, td { text-align:left; padding:7px 9px; border:1px solid #e5e7eb; vertical-align:top; }
+  th { background:#f7f8fa; font-weight:600; }
+  code { background:#f7f8fa; border:1px solid #e5e7eb; border-radius:4px; padding:0 4px; font-size:13px; }
+  ol, ul { margin:8px 0; padding-left:22px; }
+  li { margin:4px 0; }
+  a { color:#3b82d4; }
+  .footer { margin-top:40px; padding-top:12px; border-top:1px solid #e5e7eb; text-align:center; font-size:12px; color:#57606a; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>Remediation Plan and Unarchive Request</h1>
+<p class="muted">Repository: <a href="https://github.com/IBM/gcm-bootcamp">IBM/gcm-bootcamp</a> · Tracking issue: <a href="https://github.com/IBM/gcm-bootcamp/issues/13">#13</a> · Prepared: 2026-12-08 · Repo owner contact: @rmur716</p>
+
+<div class="box">
+<strong>Request:</strong> Please unarchive IBM/gcm-bootcamp so the fixes below can be merged. The repository is read-only while archived, so the remediation cannot be completed without unarchiving. The fixes are small, verified and ready to apply the same day.
+</div>
+
+<h2>1. Summary</h2>
+<p>The repo was archived on 2026-12-07 after two high-severity Dependabot alerts passed their SLA deadlines (2026-12-05 and 2026-12-06). We missed those deadlines because the Dependabot fix PRs were opened but not reviewed or merged. This was a process gap on our side. It was not a lack of an available fix.</p>
+<p>All 5 open alerts in issue #13 are npm dependencies in <code>gcm-labs/</code>, a Docusaurus documentation site. There are no open code scanning or secret scanning alerts. Each alert has a published patched version, and all changes stay within the current major version.</p>
+
+<h2>2. Alerts and fixes</h2>
+<table>
+<tr><th>CVE</th><th>Severity</th><th>Package</th><th>Current → target</th><th>SLA deadline</th></tr>
+<tr><td>CVE-2026-116689</td><td>High</td><td>follow-redirects</td><td>1.16.1 → 1.16.3*</td><td>2026-12-05 (missed)</td></tr>
+<tr><td>CVE-2026-118772</td><td>High</td><td>joi</td><td>17.13.8 → 17.13.9</td><td>2026-12-06 (missed)</td></tr>
+<tr><td>CVE-2026-110306</td><td>Medium</td><td>fast-uri</td><td>3.1.8 → 3.1.9</td><td>2027-01-31</td></tr>
+<tr><td>CVE-2026-110180</td><td>Medium</td><td>fast-uri</td><td>3.1.8 → 3.1.9</td><td>2027-01-31</td></tr>
+<tr><td>CVE-2026-140103</td><td>Medium</td><td>http-proxy-middleware</td><td>2.0.10 → 2.0.12**</td><td>2027-03-03</td></tr>
+</table>
+<p class="muted">* The issue lists 1.16.2 as the patched version. 1.16.3 is also published and shows no advisories on deps.dev, so we will target it. 1.16.2 is the fallback.<br />
+** The issue lists 2.0.11 as patched, but deps.dev shows 2.0.11 carries another advisory (GHSA-hvp5-3mrg-q5hg). 2.0.12 shows no advisories.</p>
+<p>The fast-uri upgrade also picks up two low-severity fast-uri CVEs that were not flagged in the issue. The current <code>main</code> lockfile still resolves all four vulnerable versions listed above.</p>
+
+<h2>3. Existing fix PRs (reviewed)</h2>
+<p>Dependabot opened a fix PR for every alert. I reviewed each diff. Each one changes only the target package entry in <code>gcm-labs/package-lock.json</code>, apart from the <code>follow-redirects</code> override in <code>package.json</code>, which PR #14 also updates. No unrelated changes were found.</p>
+<table>
+<tr><th>PR</th><th>Package</th><th>Files changed</th><th>Disposition</th></tr>
+<tr><td><a href="https://github.com/IBM/gcm-bootcamp/pull/14">#14</a></td><td>follow-redirects 1.16.2</td><td>package-lock.json, package.json (override <code>~1.16.1</code> → <code>~1.16.2</code>)</td><td>Superseded by combined PR (1.16.3)</td></tr>
+<tr><td><a href="https://github.com/IBM/gcm-bootcamp/pull/15">#15</a></td><td>joi 17.13.9</td><td>package-lock.json</td><td>Superseded by combined PR</td></tr>
+<tr><td><a href="https://github.com/IBM/gcm-bootcamp/pull/12">#12</a></td><td>fast-uri 3.1.9</td><td>package-lock.json</td><td>Superseded by combined PR</td></tr>
+<tr><td><a href="https://github.com/IBM/gcm-bootcamp/pull/16">#16</a></td><td>http-proxy-middleware 2.0.12</td><td>package-lock.json</td><td>Superseded by combined PR</td></tr>
+</table>
+<p>The fixes are consolidated into one PR to avoid four sequential lockfile merges. The Dependabot PRs will be closed as superseded. None of them has the CVE ID in its title, which the bot's warning asked for. The combined PR title will list all five IDs.</p>
+
+<h2>4. Remediation steps</h2>
+<ol>
+<li><strong>Unarchive the repository</strong> (security team / org admin). This is the only step that needs your action.</li>
+<li><strong>Create a fresh branch from current <code>main</code>.</strong> The existing <code>security-fix-action-2-*</code> branch is already merged (PR #10) and 6 commits behind <code>main</code>, so it will not be reused.</li>
+<li><strong>Apply the upgrades</strong> with the repo's package manager (npm). Update the <code>follow-redirects</code> override in <code>package.json</code> to <code>~1.16.3</code>. Regenerate <code>package-lock.json</code> so that <code>joi</code>, <code>fast-uri</code> and <code>http-proxy-middleware</code> resolve to the target versions. Review the diff to confirm no unrelated packages drift.</li>
+<li><strong>Verify</strong> in <code>gcm-labs/</code>:
+  <ul>
+  <li><code>npm ci &amp;&amp; npm run build</code>, which is the same sequence the Pages deploy workflow runs.</li>
+  <li><code>npm ls follow-redirects joi fast-uri http-proxy-middleware</code> shows only patched versions.</li>
+  <li><code>npm audit</code> or an equivalent package scan shows none of the 5 CVEs.</li>
+  </ul></li>
+<li><strong>Open one PR</strong> titled with all five CVE IDs, and link issue #13. Request review and merge to <code>main</code>.</li>
+<li><strong>Confirm closure.</strong> Check that the next bot run clears the alerts and issue #13 closes automatically. Post the result on the issue.</li>
+</ol>
+<p>Expected timeline: steps 2 to 5 within one business day of unarchiving. Step 6 follows the bot's next scan.</p>
+
+<h2>5. Risk and impact</h2>
+<ul>
+<li><strong>Low change risk.</strong> All five upgrades are patch or minor releases inside the current major version. No package is downgraded and no major version is crossed.</li>
+<li><strong>Limited exposure.</strong> The affected packages are build and dev-server dependencies of a static documentation site. The site is published to GitHub Pages and has no backend of its own. I have not verified whether the vulnerable code paths are reachable in the published output.</li>
+<li><strong>Rollback.</strong> A single revert of the merge commit restores the previous lockfile.</li>
+</ul>
+
+<h2>6. Preventing a repeat</h2>
+<p>There is currently no <code>.github/dependabot.yml</code> in the repo, only the Pages deploy workflow. Proposed changes:</p>
+<ul>
+<li>Add a <code>dependabot.yml</code> with a weekly npm schedule for <code>/gcm-labs</code> and grouped updates to reduce PR volume.</li>
+<li>Add a CI build check on pull requests so dependency PRs can be validated and merged quickly.</li>
+<li>Assign a named owner for security alerts and review open Dependabot PRs on a fixed weekly cadence. Five people were tagged on issue #13 and none was clearly responsible.</li>
+<li>Treat the SLA warning comment (3 days before the deadline) as an escalation trigger to merge the fix PR immediately.</li>
+</ul>
+
+<h2>7. Sign-off requested</h2>
+<p>Please reply on issue #13, or contact @rmur716, to confirm the unarchive. Once the repository is writable, the steps above will be completed and progress will be reported on the issue.</p>
+
+<div class="footer">Made with IBM Bob</div>
+</div>
+</body>
+</html>
